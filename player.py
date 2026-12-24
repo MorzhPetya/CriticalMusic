@@ -468,12 +468,12 @@ class GuildPlayer:
                     )
                 else:
                     # Slim Linux containers (e.g. bothost.ru) often lack libopus.so.
-                    # FFmpegOpusAudio encodes directly to Opus via bundled ffmpeg!
+                    # Leaving codec=None makes discord.py pass `-c:a libopus` to ffmpeg!
                     source = discord.FFmpegOpusAudio(
                         audio_source,
                         executable=self.ffmpeg_path,
                         bitrate=128,
-                        codec="libopus",
+                        codec=None,
                         before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
                         options=FFMPEG_OPTIONS,
                     )

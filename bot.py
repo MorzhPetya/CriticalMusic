@@ -348,12 +348,13 @@ class MusicBot(commands.Bot):
             started_now = await player.enqueue(tracks, text_channel, send_card=False)
 
             if started_now:
-                if player.current is not None:
+                active_track = player.current
+                if active_track is not None:
                     await self._disable_old_card(player)
-                    file = await self._build_card_file(player)
+                    file = await self._build_card_file(player, track=active_track)
                     view = PlayerView(player, self._refresh_card, self._stop_card)
                     msg = await interaction.followup.send(
-                        content=f"🎵 **[Открыть трек в Яндекс Музыке](<{player.current.track_url}>)**",
+                        content=f"🎵 **[Открыть трек в Яндекс Музыке](<{active_track.track_url}>)**",
                         file=file,
                         view=view,
                     )
