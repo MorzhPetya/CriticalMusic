@@ -451,13 +451,34 @@ class GuildPlayer:
             self._cleanup_temp_file(old_temp)
 
             try:
-                audio = discord.FFmpegPCMAudio(
-                    audio_source,
-                    executable=self.ffmpeg_path,
-                    before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
-                    options=FFMPEG_OPTIONS,
-                )
-                source = discord.PCMVolumeTransformer(audio, volume=self.volume)
+                opus_available = discord.opus.is_loaded()
+                if not opus_available:
+                    try:
+                        discord.opus._load_default()
+                        opus_available = discord.opus.is_loaded()
+                    except Exception:
+                        opus_available = False
+
+                if opus_available:
+                    audio = discord.FFmpegPCMAudio(
+                        audio_source,
+                        executable=self.ffmpeg_path,
+                        before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
+                        options=FFMPEG_OPTIONS,
+                    )
+                    source: discord.AudioSource = discord.PCMVolumeTransformer(audio, volume=self.volume)
+                else:
+                    # Slim Linux containers (e.g. bothost.ru) often lack libopus.so.
+                    # FFmpegOpusAudio encodes directly to Opus via bundled ffmpeg!
+                    opus_opts = f"-vn -af volume={self.volume:.2f}"
+                    source = discord.FFmpegOpusAudio(
+                        audio_source,
+                        executable=self.ffmpeg_path,
+                        bitrate=128,
+                        codec="libopus",
+                        before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
+                        options=opus_opts,
+                    )
             except Exception as exc:
                 log.exception("Ошибка запуска FFmpeg: %s", exc)
                 self._cleanup_temp_file(self._current_temp_file)
