@@ -460,24 +460,22 @@ class GuildPlayer:
                         opus_available = False
 
                 if opus_available:
-                    audio = discord.FFmpegPCMAudio(
+                    source: discord.AudioSource = discord.FFmpegPCMAudio(
                         audio_source,
                         executable=self.ffmpeg_path,
                         before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
                         options=FFMPEG_OPTIONS,
                     )
-                    source: discord.AudioSource = discord.PCMVolumeTransformer(audio, volume=self.volume)
                 else:
                     # Slim Linux containers (e.g. bothost.ru) often lack libopus.so.
                     # FFmpegOpusAudio encodes directly to Opus via bundled ffmpeg!
-                    opus_opts = f"-vn -af volume={self.volume:.2f}"
                     source = discord.FFmpegOpusAudio(
                         audio_source,
                         executable=self.ffmpeg_path,
                         bitrate=128,
                         codec="libopus",
                         before_options=None if is_local_file else FFMPEG_BEFORE_OPTIONS,
-                        options=opus_opts,
+                        options=FFMPEG_OPTIONS,
                     )
             except Exception as exc:
                 log.exception("Ошибка запуска FFmpeg: %s", exc)

@@ -68,8 +68,7 @@ def build_queue_embed(player: GuildPlayer) -> discord.Embed:
         embed.add_field(name="Далее в очереди", value="Очередь пуста.", inline=False)
 
     embed.set_footer(
-        text=f"Яндекс Музыка • {LOOP_LABELS.get(player.loop_mode, 'Повтор: выкл')} • "
-        f"Громкость: {round(player.volume * 100)}%"
+        text=f"Яндекс Музыка • {LOOP_LABELS.get(player.loop_mode, 'Повтор: выкл')}"
     )
     return embed
 
@@ -200,26 +199,6 @@ class PlayerView(discord.ui.View):
         await interaction.response.defer()
         await self.stop_card(self.player, interaction.message)
         self.player.stop_playback()
-
-    @discord.ui.button(label="-10%", emoji="🔉", style=discord.ButtonStyle.secondary, row=1)
-    async def vol_down_button(
-        self, interaction: discord.Interaction, button: discord.ui.Button[PlayerView]
-    ) -> None:
-        if not await self._check_voice(interaction):
-            return
-        current = round(self.player.volume * 100)
-        self.player.set_volume(current - 10)
-        await self._edit_card(interaction)
-
-    @discord.ui.button(label="+10%", emoji="🔊", style=discord.ButtonStyle.secondary, row=1)
-    async def vol_up_button(
-        self, interaction: discord.Interaction, button: discord.ui.Button[PlayerView]
-    ) -> None:
-        if not await self._check_voice(interaction):
-            return
-        current = round(self.player.volume * 100)
-        self.player.set_volume(current + 10)
-        await self._edit_card(interaction)
 
     @discord.ui.button(label="Обновить", emoji="🔄", style=discord.ButtonStyle.secondary, row=1)
     async def refresh_button(

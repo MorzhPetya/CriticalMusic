@@ -504,15 +504,3 @@ class MusicBot(commands.Bot):
                 embed=make_embed(f"🔁 {LOOP_LABELS[mode.value]}")
             )
             await self._refresh_card(player, None)
-
-        @self.tree.command(name="volume", description="Установить громкость (от 0 до 150%)")
-        @app_commands.describe(percent="Громкость в процентах (0–150)")
-        async def volume(interaction: discord.Interaction, percent: app_commands.Range[int, 0, 150]) -> None:
-            if not interaction.guild:
-                return
-            player = self.get_player(interaction.guild)
-            applied = player.set_volume(percent)
-            await interaction.response.send_message(
-                embed=make_embed(f"🔊 Громкость установлена на **{applied}%**.")
-            )
-            await self._refresh_card(player, None)

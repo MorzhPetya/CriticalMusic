@@ -448,7 +448,6 @@ def render_now_playing_card(
     meta_parts = [f"Заказал: {requester}"]
     if queue_size > 0:
         meta_parts.append(f"В очереди: {queue_size}")
-    meta_parts.append(f"Громкость: {volume_percent}%")
     meta_str = _truncate_text(draw, "  •  ".join(meta_parts), font_meta, content_width)
     draw.text((content_x, 194), meta_str, font=font_meta, fill=TEXT_DIM)
 
