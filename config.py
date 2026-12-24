@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
@@ -31,6 +32,13 @@ def load_config() -> Config:
         )
 
     ffmpeg_path = os.getenv("FFMPEG_PATH", "ffmpeg").strip() or "ffmpeg"
+    if ffmpeg_path == "ffmpeg" and shutil.which("ffmpeg") is None:
+        try:
+            import imageio_ffmpeg
+
+            ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            pass
 
     raw_idle = os.getenv("IDLE_DISCONNECT_SECONDS", "180").strip()
     try:
