@@ -19,9 +19,10 @@ TEXT_MUTED = (202, 205, 214)
 TEXT_DIM = (154, 159, 172)
 
 _BOLD_FONT_CANDIDATES: Sequence[str] = (
-    os.path.join(os.path.dirname(__file__), "fonts", "DejaVuSans-Bold.ttf"),
+    os.path.join(os.path.dirname(__file__), "fonts", "Roboto-Bold.ttf"),
     os.path.join(os.path.dirname(__file__), "fonts", "Inter-Bold.ttf"),
     os.path.join(os.path.dirname(__file__), "fonts", "Montserrat-Bold.ttf"),
+    os.path.join(os.path.dirname(__file__), "fonts", "DejaVuSans-Bold.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
@@ -32,9 +33,10 @@ _BOLD_FONT_CANDIDATES: Sequence[str] = (
 )
 
 _REGULAR_FONT_CANDIDATES: Sequence[str] = (
-    os.path.join(os.path.dirname(__file__), "fonts", "DejaVuSans.ttf"),
+    os.path.join(os.path.dirname(__file__), "fonts", "Roboto-Regular.ttf"),
     os.path.join(os.path.dirname(__file__), "fonts", "Inter-Regular.ttf"),
     os.path.join(os.path.dirname(__file__), "fonts", "Montserrat-Regular.ttf"),
+    os.path.join(os.path.dirname(__file__), "fonts", "DejaVuSans.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
     "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
