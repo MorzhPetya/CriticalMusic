@@ -226,21 +226,25 @@ class MusicBot(commands.Bot):
         self,
         player: GuildPlayer,
         message: discord.Message | None,
+        *,
+        track: TrackInfo | None = None,
+        elapsed: float | None = None,
     ) -> None:
         target = message or player.now_playing_message
-        track = player.current
-        if target is None or track is None:
+        active_track = track or player.current
+        if target is None or active_track is None:
             return
         player.now_playing_message = None
+        cur_elapsed = player.elapsed_seconds if elapsed is None else elapsed
         try:
             file = await self._build_card_file(
                 player,
-                track=track,
-                elapsed=player.elapsed_seconds,
+                track=active_track,
+                elapsed=cur_elapsed,
                 status_override="stopped",
             )
             await target.edit(
-                content=f"🎵 **[Открыть трек в Яндекс Музыке](<{track.track_url}>)**",
+                content=f"🎵 **[Открыть трек в Яндекс Музыке](<{active_track.track_url}>)**",
                 attachments=[file],
                 view=None,
             )
@@ -441,22 +445,26 @@ class MusicBot(commands.Bot):
             if not interaction.guild:
                 return
             player = self.get_player(interaction.guild)
-            await self._stop_card(player, None)
+            track = player.current
+            elapsed = player.elapsed_seconds
             player.stop_playback()
             await interaction.response.send_message(
                 embed=make_embed("⏹ Воспроизведение остановлено, очередь очищена.")
             )
+            await self._stop_card(player, None, track=track, elapsed=elapsed)
 
         @self.tree.command(name="leave", description="Выгнать бота из голосового канала")
         async def leave(interaction: discord.Interaction) -> None:
             if not interaction.guild:
                 return
             player = self.get_player(interaction.guild)
-            await self._stop_card(player, None)
+            track = player.current
+            elapsed = player.elapsed_seconds
             await player.disconnect()
             await interaction.response.send_message(
                 embed=make_embed("👋 Отключился от голосового канала.")
             )
+            await self._stop_card(player, None, track=track, elapsed=elapsed)
 
         @self.tree.command(name="queue", description="Показать текущую очередь треков")
         async def queue(interaction: discord.Interaction) -> None:

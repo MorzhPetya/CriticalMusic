@@ -312,6 +312,7 @@ class GuildPlayer:
         self._suppress_after: bool = False
         self._self_disconnecting: bool = False
         self._skipping: bool = False
+        self._generation: int = 0
         self._current_temp_file: str | None = None
         self._idle_task: asyncio.Task[None] | None = None
         self._play_lock = asyncio.Lock()
@@ -425,6 +426,7 @@ class GuildPlayer:
 
             track = self.queue.popleft()
             self.current = track
+            gen = self._generation
 
             try:
                 audio_source, _ = await asyncio.gather(
@@ -433,6 +435,8 @@ class GuildPlayer:
                 )
             except Exception as exc:
                 log.exception("Ошибка получения трека '%s': %s", track.title, exc)
+                if gen != self._generation:
+                    return
                 if self.text_channel:
                     await self.on_error(
                         self.text_channel,
@@ -446,9 +450,22 @@ class GuildPlayer:
                 return
 
             is_local_file = os.path.isfile(audio_source)
+            # If stop()/disconnect() happened while downloading audio, discard and bail out.
+            if gen != self._generation:
+                if is_local_file:
+                    self._cleanup_temp_file(audio_source)
+                return
+
             old_temp = self._current_temp_file
             self._current_temp_file = audio_source if is_local_file else None
             self._cleanup_temp_file(old_temp)
+
+            vc = self.voice_client
+            if vc is None or not vc.is_connected():
+                self._cleanup_temp_file(self._current_temp_file)
+                self._current_temp_file = None
+                self.current = None
+                return
 
             try:
                 opus_available = discord.opus.is_loaded()
@@ -596,6 +613,8 @@ class GuildPlayer:
         return True
 
     def stop_playback(self) -> None:
+        self._generation += 1
+        self._skipping = False
         self.queue.clear()
         self.current = None
         vc = self.voice_client
@@ -608,6 +627,8 @@ class GuildPlayer:
         self._schedule_idle_disconnect()
 
     async def disconnect(self) -> None:
+        self._generation += 1
+        self._skipping = False
         self._cancel_idle_timer()
         self.queue.clear()
         self.current = None

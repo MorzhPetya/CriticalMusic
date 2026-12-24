@@ -78,7 +78,7 @@ class PlayerView(discord.ui.View):
         self,
         player: GuildPlayer,
         refresh_card: Callable[[GuildPlayer, discord.Message | None], Awaitable[None]],
-        stop_card: Callable[[GuildPlayer, discord.Message | None], Awaitable[None]],
+        stop_card: Callable[..., Awaitable[None]],
     ) -> None:
         super().__init__(timeout=None)
         self.player = player
@@ -196,9 +196,11 @@ class PlayerView(discord.ui.View):
     ) -> None:
         if not await self._check_voice(interaction):
             return
-        await interaction.response.defer()
-        await self.stop_card(self.player, interaction.message)
+        track = self.player.current
+        elapsed = self.player.elapsed_seconds
         self.player.stop_playback()
+        await interaction.response.defer()
+        await self.stop_card(self.player, interaction.message, track=track, elapsed=elapsed)
 
     @discord.ui.button(label="Обновить", emoji="🔄", style=discord.ButtonStyle.secondary, row=1)
     async def refresh_button(
